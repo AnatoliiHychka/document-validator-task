@@ -18,8 +18,8 @@ echo "=== Multi-Tenant Document Validation Engine ===\n\n";
 $registry = new TenantRuleRegistry();
 $validator = new DocumentValidator();
 
-// Configure validation rules for Tenant A
-echo ">>> Configuring Tenant A (Strict Security Profile)\n";
+// Configure Tenant A
+echo ">>> Configuring Tenant A (Security Profile)\n";
 $registry->registerRule('tenant_a', new MaxSizeRule(100));
 $registry->registerRule('tenant_a', new FileSecurityInjectionRule());
 $registry->registerRule('tenant_a', new RequiredMetadataRule(['author']));
@@ -27,8 +27,8 @@ echo "   - Max document size: 100 bytes\n";
 echo "   - Security injection patterns blocked\n";
 echo "   - Required metadata: author\n\n";
 
-// Configure validation rules for Tenant B
-echo ">>> Configuring Tenant B (Content Compliance Profile)\n";
+// Configure Tenant B
+echo ">>> Configuring Tenant B (Content Profile)\n";
 $registry->registerRule('tenant_b', new ProhibitedWordsRule(['confidential', 'leaked', 'secret']));
 $registry->registerRule('tenant_b', new MaxSizeRule(1000));
 echo "   - Prohibited words: confidential, leaked, secret\n";
@@ -52,7 +52,7 @@ echo "\n--- DEMO 2: Size Limit Enforcement (Tenant A) ---\n";
 $oversizedDoc = new Document(
     'doc_002',
     'tenant_a',
-    str_repeat('This is a very long document. ', 10), // ~300 bytes
+    str_repeat('This is a very long document. ', 10),
     ['author' => 'Legal Team']
 );
 $rulesA = $registry->getRulesForTenant($oversizedDoc->tenantId);
@@ -131,7 +131,7 @@ printValidationResult($resultUnknown, null);
 echo "\n=== End of Integration Demo ===\n";
 
 /**
- * Helper function to display validation results consistently
+ * Helper function to display validation results
  */
 function printValidationResult($result, ?Document $document): void
 {
@@ -142,7 +142,7 @@ function printValidationResult($result, ?Document $document): void
         echo "Content Size: " . strlen($document->content) . " bytes\n";
     }
 
-    echo "Validation Result: " . ($result->isValid ? "✓ VALID" : "✗ INVALID") . "\n";
+    echo "Validation Result: " . ($result->isValid ? "VALID" : "INVALID") . "\n";
 
     if (!empty($result->errors)) {
         echo "Errors:\n";
